@@ -2,6 +2,7 @@
 //!
 //! [`preencher`] produz o HTML e [`gerar_pdf`] o converte.
 
+mod ajustes;
 mod template;
 
 use std::path::Path;
@@ -17,14 +18,13 @@ const IMAGENS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
 /// CSS externo e imagens vêm só de `pasta_base`. Imagens precisam estar direto nela, não em
 /// subpastas, e são referenciadas pelo nome do arquivo.
 ///
-/// Limites do fulgur 0.45: SVG em `<img>` é ignorado (embutir o `<svg>` no HTML), e elementos
-/// `position: running()` aparecem também no corpo se o CSS estiver em `<style>` (usar `<link>`).
+/// Limite do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
     Engine::builder()
         .base_path(pasta_base)
         .assets(imagens(pasta_base)?)
         .build()
-        .render(html)
+        .render(&ajustes::esconder_running(html))
 }
 
 /// O fulgur não busca `<img src>` no disco: cada imagem precisa ser registrada antes.
@@ -41,4 +41,25 @@ fn imagens(pasta: &Path) -> fulgur::Result<AssetBundle> {
         }
     }
     Ok(assets)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Sem `element()` que o use, um elemento `running()` não aparece em lugar nenhum.
+    #[test]
+    fn running_em_style_nao_sai_no_corpo() {
+        let pdf = |css: &str| {
+            let html = format!(
+                "<html><head><style>.topo {{ {css} }}</style></head>\
+                 <body><div class=\"topo\">Topo</div><p>Corpo</p></body></html>"
+            );
+            gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
+        };
+        let escondido = pdf("display: none");
+
+        assert_eq!(pdf("position: running(topo)"), escondido);
+        assert_ne!(pdf("color: black"), escondido);
+    }
 }
