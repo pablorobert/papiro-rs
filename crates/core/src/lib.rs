@@ -18,13 +18,15 @@ const IMAGENS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
 /// CSS externo e imagens vêm só de `pasta_base`. Imagens precisam estar direto nela, não em
 /// subpastas, e são referenciadas pelo nome do arquivo.
 ///
-/// Limite do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML.
+/// Limites do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML. `text-indent` só
+/// funciona em `<style>` e no atributo `style`, não em CSS externo.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
+    let html = ajustes::aplicar_text_indent(&ajustes::esconder_running(html));
     Engine::builder()
         .base_path(pasta_base)
         .assets(imagens(pasta_base)?)
         .build()
-        .render(&ajustes::esconder_running(html))
+        .render(&html)
 }
 
 /// O fulgur não busca `<img src>` no disco: cada imagem precisa ser registrada antes.
@@ -61,5 +63,27 @@ mod tests {
 
         assert_eq!(pdf("position: running(topo)"), escondido);
         assert_ne!(pdf("color: black"), escondido);
+    }
+
+    #[test]
+    fn text_indent_recua_sem_estragar_before_nem_flex() {
+        let pdf = |css: &str, corpo: &str| {
+            let html = format!(
+                "<html><head><style>{css} .s::before {{ content: \"§ \" }} \
+                 .f {{ display: flex; justify-content: space-between }}</style></head>\
+                 <body>{corpo}</body></html>"
+            );
+            gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
+        };
+        let recuo = "body { text-indent: 3em }";
+
+        let paragrafo = "<div><p>Dragão</p></div>";
+        assert_ne!(pdf(recuo, paragrafo), pdf("", paragrafo));
+        for intacto in [
+            "<p class=\"s\">Dragão</p>",
+            "<div class=\"f\"><span>a</span><span>b</span></div>",
+        ] {
+            assert_eq!(pdf(recuo, intacto), pdf("", intacto), "{intacto}");
+        }
     }
 }
