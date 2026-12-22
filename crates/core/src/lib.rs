@@ -18,10 +18,11 @@ const IMAGENS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
 /// CSS externo e imagens vêm só de `pasta_base`. Imagens precisam estar direto nela, não em
 /// subpastas, e são referenciadas pelo nome do arquivo.
 ///
-/// Limites do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML. `text-indent` só
-/// funciona em `<style>` e no atributo `style`, não em CSS externo.
+/// Limites do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML. `text-indent` e o
+/// alinhamento padrão de cabeçalho e rodapé não funcionam em CSS externo com `media` ou `@import`,
+/// nem em CSS de subpasta com `url()`.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
-    let html = ajustes::aplicar_text_indent(&ajustes::esconder_running(html));
+    let html = ajustes::aplicar(html, pasta_base);
     Engine::builder()
         .base_path(pasta_base)
         .assets(imagens(pasta_base)?)
