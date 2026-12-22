@@ -148,7 +148,10 @@ mod tests {
             ok("${v}", dados.clone()),
             "&lt;b&gt;&quot;A&quot; &amp; &#39;B&#39;&lt;/b&gt;"
         );
-        assert_eq!(ok("${v | html}${v|html}", dados), "<b>\"A\" & 'B'</b>".repeat(2));
+        assert_eq!(
+            ok("${v | html}${v|html}", dados),
+            "<b>\"A\" & 'B'</b>".repeat(2)
+        );
     }
 
     #[test]
