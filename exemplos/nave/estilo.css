@@ -1,0 +1,19 @@
+@page {
+    size: A4;
+    margin: 2cm;
+    @top-center { content: element(cabecalho); }
+    @bottom-left { font-size: 9pt; content: element(rodape); }
+    @bottom-right { font-size: 9pt; content: "Página " counter(page) " de " counter(pages); }
+}
+.cabecalho { position: running(cabecalho); text-align: center; font-size: 9pt; color: #555; }
+.rodape { position: running(rodape); font-size: 9pt; color: #555; }
+body { font-family: Arial, sans-serif; line-height: 1.5; color: #1d2733; }
+h1 { text-align: center; color: #1b4f72; }
+h2 { color: #1b4f72; border-bottom: 1px solid #ccc; }
+a { color: #1b4f72; text-decoration: none; }
+.secao { page-break-before: always; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #1d2733; padding: 8px; font-size: 10pt; text-align: left; }
+th { background: #d6e6f0; }

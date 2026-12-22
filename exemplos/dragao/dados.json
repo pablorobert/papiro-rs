@@ -1,0 +1,14 @@
+{
+  "tutor": "Aurora Pé-de-Vento & Filhos <Ferraria>",
+  "dragao": {
+    "nome": "Fumaça",
+    "especie": "Rabo-de-Brasa Serrano",
+    "cor-escama": "âmbar",
+    "idade": 312,
+    "envergadura": 14.5
+  },
+  "cuidados": "<ul><li>Alimentar com <strong>carvão</strong> duas vezes ao dia.</li><li>Não elogiar outros dragões na presença dele.</li><li>Banho só com chuva.</li></ul>",
+  "atendente": "Mestre Tição",
+  "registro": 42,
+  "observacao": null
+}

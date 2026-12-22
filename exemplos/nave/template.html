@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Manifesto de carga: ${nave}</title>
+    <link rel="stylesheet" href="estilo.css"/>
+</head>
+<body>
+    <div class="cabecalho">${nave}: manifesto de carga</div>
+    <div class="rodape">Partida: ${partida}</div>
+
+    <h1>Manifesto de Carga<br/>${nave}</h1>
+    <p>Comandante: ${comandante}. Destino: ${destino}.</p>
+
+    <h2>Sumário</h2>
+    <ol>
+        <li><a href="#carga">Carga declarada</a></li>
+        <li><a href="#incidentes">Incidentes de bordo</a></li>
+    </ol>
+
+    <div class="secao" id="carga">
+        <h2>Carga declarada</h2>
+        <table>
+            <thead><tr><th>Lote</th><th>Conteúdo</th><th>Compartimento</th></tr></thead>
+            <tbody>${linhas | html}</tbody>
+        </table>
+    </div>
+
+    <div class="secao" id="incidentes">
+        <h2>Incidentes de bordo</h2>
+        ${incidentes | html}
+    </div>
+</body>
+</html>

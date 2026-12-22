@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Certidão de adoção: ${dragao.nome}</title>
+    <style>
+        @page { size: A4; margin: 2.5cm; }
+        body { font-family: Georgia, serif; line-height: 1.6; color: #2b2118; }
+        .topo { text-align: center; }
+        h1 { font-size: 22pt; color: #8a2c0d; }
+        .texto { text-align: justify; text-indent: 3em; }
+        .selo { display: inline-block; border: 2px dashed #8a2c0d; padding: 8px 16px; }
+        .rodape { text-align: center; margin-top: 40px; }
+        .miudo { font-size: 9pt; font-style: italic; color: #6b5a4a; }
+    </style>
+</head>
+<body>
+    <div class="topo">
+        <!-- SVG embutido: o fulgur ignora SVG em <img> -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="90" height="90">
+            <circle cx="50" cy="50" r="47" fill="#f6e3c5" stroke="#8a2c0d" stroke-width="4"/>
+            <path d="M26 38 L34 16 L44 34 L56 34 L66 16 L74 38 L70 66 L50 84 L30 66 Z" fill="#c4481c"/>
+            <circle cx="40" cy="48" r="5" fill="#ffd54a"/>
+            <circle cx="60" cy="48" r="5" fill="#ffd54a"/>
+            <circle cx="45" cy="70" r="2" fill="#2b2118"/>
+            <circle cx="55" cy="70" r="2" fill="#2b2118"/>
+        </svg>
+        <h1>Certidão de Adoção de Dragão</h1>
+    </div>
+
+    <p class="texto">
+        Certificamos que <strong>${tutor}</strong> adotou o dragão <strong>${dragao.nome}</strong>,
+        da espécie ${dragao.especie}, de escamas cor de ${dragao.cor-escama}, com ${dragao.idade} anos
+        e ${dragao.envergadura} metros de envergadura, comprometendo-se a mantê-lo longe de palheiros.
+    </p>
+
+    <h2>Cuidados</h2>
+    ${cuidados | html}
+
+    <div class="rodape">
+        <div class="selo">${atendente}<br/>Registro nº ${registro}</div>
+        <p class="miudo">${observacao}</p>
+    </div>
+</body>
+</html>
