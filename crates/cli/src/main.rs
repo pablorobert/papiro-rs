@@ -1,13 +1,34 @@
-use std::{env, error::Error, fs, path::Path, process::ExitCode};
+use std::{
+    error::Error,
+    fs,
+    io::{self, IsTerminal, Read, Write},
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
+
+use clap::Parser;
+
+/// Gera PDF a partir de um template HTML com ${placeholders} e um JSON com os dados.
+#[derive(Parser)]
+#[command(version)]
+struct Args {
+    /// Template HTML; CSS e imagens são lidos da pasta dele
+    template: PathBuf,
+
+    /// JSON com os dados; "-" lê da entrada padrão
+    dados: PathBuf,
+
+    /// Arquivo de saída; sem ele, grava na saída padrão
+    #[arg(short, long, value_name = "ARQUIVO")]
+    output: Option<PathBuf>,
+
+    /// Grava o template preenchido, sem gerar o PDF
+    #[arg(long)]
+    html: bool,
+}
 
 fn main() -> ExitCode {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let [template, dados, saida] = args.as_slice() else {
-        eprintln!("uso: papiro<template.html> <dados.json> <saida.pdf|saida.html>");
-        return ExitCode::from(2);
-    };
-
-    match executar(template, dados, saida) {
+    match executar(&Args::parse()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("erro: {e}");
@@ -16,23 +37,47 @@ fn main() -> ExitCode {
     }
 }
 
-fn executar(template: &str, dados: &str, saida: &str) -> Result<(), Box<dyn Error>> {
-    let fonte = ler(template)?;
-    let json = serde_json::from_str(&ler(dados)?).map_err(|e| format!("{dados}: {e}"))?;
+fn executar(args: &Args) -> Result<(), Box<dyn Error>> {
+    if args.output.is_none() && !args.html && io::stdout().is_terminal() {
+        return Err("o PDF não pode ir para o terminal; use -o <ARQUIVO> ou redirecione".into());
+    }
+
+    let template = args.template.display();
+    let fonte = ler(&args.template)?;
+    let json = ler_dados(&args.dados)?;
     let html = papiro_core::preencher(&fonte, &json).map_err(|e| format!("{template}: {e}"))?;
 
-    // Saída .html serve para depurar o preenchimento sem passar pelo motor.
-    let bytes = if Path::new(saida).extension().is_some_and(|e| e == "html") {
+    let bytes = if args.html {
         html.into_bytes()
     } else {
-        let pasta = fs::canonicalize(template)?;
-        papiro_core::gerar_pdf(&html, pasta.parent().unwrap_or(Path::new(".")))?
+        let caminho = fs::canonicalize(&args.template)?;
+        papiro_core::gerar_pdf(&html, caminho.parent().unwrap_or(Path::new(".")))?
     };
 
-    fs::write(saida, bytes).map_err(|e| format!("{saida}: {e}"))?;
+    match &args.output {
+        Some(saida) => fs::write(saida, bytes).map_err(|e| format!("{}: {e}", saida.display()))?,
+        None => {
+            let mut saida = io::stdout().lock();
+            saida.write_all(&bytes)?;
+            saida.flush()?;
+        }
+    }
     Ok(())
 }
 
-fn ler(caminho: &str) -> Result<String, String> {
-    fs::read_to_string(caminho).map_err(|e| format!("{caminho}: {e}"))
+fn ler_dados(caminho: &Path) -> Result<serde_json::Value, String> {
+    let (nome, texto) = if caminho == Path::new("-") {
+        let mut texto = String::new();
+        io::stdin()
+            .read_to_string(&mut texto)
+            .map_err(|e| format!("entrada padrão: {e}"))?;
+        ("entrada padrão".to_string(), texto)
+    } else {
+        (caminho.display().to_string(), ler(caminho)?)
+    };
+    serde_json::from_str(&texto).map_err(|e| format!("{nome}: {e}"))
+}
+
+fn ler(caminho: &Path) -> Result<String, String> {
+    fs::read_to_string(caminho).map_err(|e| format!("{}: {e}", caminho.display()))
 }

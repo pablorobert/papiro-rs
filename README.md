@@ -10,12 +10,14 @@ Projeto em desenvolvimento, ainda não publicado no crates.io.
 Pela linha de comando:
 
 ```sh
-cargo build --release
-target/release/papiro exemplos/dragao/template.html exemplos/dragao/dados.json dragao.pdf
+cargo install --path crates/cli
+papiro exemplos/dragao/template.html exemplos/dragao/dados.json -o dragao.pdf
 ```
 
-Se a saída terminar em `.html`, grava o template preenchido sem passar pelo motor, o que ajuda a
-depurar.
+- Sem `-o`, o PDF vai para a saída padrão.
+- Com `-` no lugar do JSON, os dados vêm da entrada padrão e não precisam ser gravados em disco:
+  `papiro template.html - < dados.json > saida.pdf`.
+- `--html` grava o template preenchido sem passar pelo motor, o que ajuda a depurar.
 
 Como biblioteca (`crates/core`):
 
