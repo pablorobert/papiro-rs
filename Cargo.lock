@@ -1992,7 +1992,11 @@ name = "papiro-core"
 version = "0.1.0"
 dependencies = [
  "fulgur",
+ "raikiri-html",
+ "raikiri-net",
+ "raikiri-traits",
  "serde_json",
+ "url",
 ]
 
 [[package]]

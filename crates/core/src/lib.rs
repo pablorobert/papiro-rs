@@ -3,18 +3,57 @@
 //! [`preencher`] produz o HTML e [`gerar_pdf`] o converte.
 
 mod fontes;
+mod imagens;
 mod template;
 
-use std::path::Path;
+use std::{fmt, io, path::Path};
 
 use fulgur::{Backend, Engine, EngineExt};
 
+pub use imagens::{ErroImagem, MotivoImagem};
 pub use template::{Erro, Motivo, preencher};
+
+/// Erro ao gerar o PDF.
+#[derive(Debug)]
+#[non_exhaustive]
+pub enum ErroPdf {
+    Imagem(ErroImagem),
+    Motor(fulgur::Error),
+}
+
+impl fmt::Display for ErroPdf {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Imagem(e) => e.fmt(f),
+            Self::Motor(e) => e.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for ErroPdf {}
+
+impl From<ErroImagem> for ErroPdf {
+    fn from(e: ErroImagem) -> Self {
+        Self::Imagem(e)
+    }
+}
+
+impl From<fulgur::Error> for ErroPdf {
+    fn from(e: fulgur::Error) -> Self {
+        Self::Motor(e)
+    }
+}
+
+impl From<io::Error> for ErroPdf {
+    fn from(e: io::Error) -> Self {
+        Self::Motor(e.into())
+    }
+}
 
 /// Converte HTML em PDF.
 ///
 /// CSS externo e imagens são lidos de `pasta_base` e suas subpastas; nada fora dela é lido, nem
-/// da rede.
+/// da rede. Um `<img>` que não pode ser carregado é erro; imagem de CSS que falta é ignorada.
 ///
 /// As fontes do sistema não são usadas, para o PDF sair igual em qualquer máquina. Liberation Sans e
 /// Serif vêm embutidas: `Arial` e `Helvetica` usam a primeira; `Times New Roman`, `Times` e
@@ -26,13 +65,15 @@ pub use template::{Erro, Motivo, preencher};
 /// de margem: para centralizar o cabeçalho, declare `text-align: center` nele.
 ///
 /// O README lista os defeitos do fulgur e como contorná-los no CSS do template.
-pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
-    Engine::builder()
+pub fn gerar_pdf(html: &str, pasta_base: &Path) -> Result<Vec<u8>, ErroPdf> {
+    imagens::conferir(html, pasta_base)?;
+    let pdf = Engine::builder()
         .base_path(pasta_base)
         .assets(fontes::embutidas())
         .system_fonts(false)
         .build()
-        .render_html_with(Backend::Raikiri, html)
+        .render_html_with(Backend::Raikiri, html)?;
+    Ok(pdf)
 }
 
 /// Fixam o que o motor Blitz errava, para uma atualização do fulgur não trazer de volta.

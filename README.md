@@ -43,6 +43,9 @@ let pdf = papiro_core::gerar_pdf(&html, Path::new("pasta/do/template"))?;
 CSS externo e imagens são lidos da pasta do template e suas subpastas. Nada fora dela é lido, nem da
 rede. Imagem também pode vir no JSON como data URI.
 
+Um `<img>` sem `src`, não encontrado ou corrompido é erro, com a posição da imagem no documento. Se a
+imagem for opcional, passe a tag inteira com `| html`.
+
 ## Fontes
 
 As fontes do sistema não são usadas, para o PDF não depender do que está instalado na máquina. Duas
@@ -91,7 +94,7 @@ Valem para a versão 0.45.0 com o motor Raikiri, que é experimental. A versão 
 
 ### Outras
 
-- Imagem que não é encontrada deixa um espaço em branco, sem erro.
+- Imagem de CSS (`background-image`) que não é encontrada é ignorada, sem erro.
 - O texto copiado ou extraído do PDF pode sair fora de ordem: uma caixa `inline-block` vem antes da
   linha que a precede. O visual não é afetado.
 - Não encontramos opção para gerar PDF/A, só PDF/UA, que o papiro ainda não expõe.

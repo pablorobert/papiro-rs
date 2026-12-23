@@ -11,4 +11,9 @@ publish = false
 papiro-core = { path = "crates/core" }
 # Versão exata: o motor Raikiri é experimental e muda a cada release.
 fulgur = { version = "=0.45.0", features = ["raikiri"] }
+# As mesmas versões que o fulgur usa; atualizar junto com ele.
+raikiri-html = "=0.0.17"
+raikiri-net = "=0.0.17"
+raikiri-traits = "=0.0.17"
+url = "2"
 serde_json = "1"
