@@ -103,5 +103,5 @@ Valem para a versão 0.45.0 com o motor Raikiri, que é experimental. A versão 
 
 ## Licenças
 
-As fontes Liberation, em `crates/core/fontes`, seguem a SIL Open Font License 1.1 (veja o arquivo
-`LICENSE` da pasta). A licença do projeto ainda não foi definida.
+O código é [MIT](LICENSE). As fontes Liberation, em `crates/core/fontes`, seguem a
+[SIL Open Font License 1.1](crates/core/fontes/LICENSE).

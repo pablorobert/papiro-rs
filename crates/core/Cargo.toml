@@ -2,6 +2,8 @@
 name = "rustpdf-core"
 version.workspace = true
 edition.workspace = true
+# A OFL é das fontes embutidas em `fontes/`.
+license = "MIT AND OFL-1.1"
 publish.workspace = true
 
 [dependencies]
