@@ -18,9 +18,9 @@ const IMAGENS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
 /// CSS externo e imagens vêm só de `pasta_base`. Imagens precisam estar direto nela, não em
 /// subpastas, e são referenciadas pelo nome do arquivo.
 ///
-/// Limites do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML. `text-indent` e o
-/// alinhamento padrão de cabeçalho e rodapé não funcionam em CSS externo com `media` ou `@import`,
-/// nem em CSS de subpasta com `url()`.
+/// Limites do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML. `text-indent`,
+/// `border-collapse` e o alinhamento padrão de cabeçalho e rodapé não funcionam em CSS externo com
+/// `media` ou `@import`, nem em CSS de subpasta com `url()`.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
     let html = ajustes::aplicar(html, pasta_base);
     Engine::builder()
@@ -64,6 +64,26 @@ mod tests {
 
         assert_eq!(pdf("position: running(topo)"), escondido);
         assert_ne!(pdf("color: black"), escondido);
+    }
+
+    #[test]
+    fn border_collapse_sobrepoe_bordas_so_na_tabela_que_pede() {
+        let pdf = |css: &str| {
+            let html = format!(
+                "<html><head><style>* {{ margin: 0 }} td {{ border: 0.5pt solid black }} {css}\
+                 </style></head><body><table class=\"a\"><tr><td>a</td><td>b</td></tr>\
+                 <tr><td>c</td><td>d</td></tr></table></body></html>"
+            );
+            gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
+        };
+        let separada = pdf("");
+
+        assert_ne!(pdf("table { border-collapse: collapse }"), separada);
+        assert_eq!(pdf(".outra { border-collapse: collapse }"), separada);
+        assert_eq!(
+            pdf("table { border-collapse: collapse } .a { border-collapse: separate }"),
+            separada
+        );
     }
 
     #[test]

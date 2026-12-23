@@ -7,6 +7,7 @@ pub fn aplicar(html: &str, pasta_base: &Path) -> String {
     let html = embutir_css(html, pasta_base);
     let html = esconder_running(&html);
     let html = aplicar_text_indent(&html);
+    let html = aplicar_border_collapse(&html);
     alinhar_caixas_de_margem(&html)
 }
 
@@ -213,6 +214,205 @@ fn aplicar_text_indent(html: &str) -> String {
     inserir(html, insercoes)
 }
 
+/// Lados na ordem dos atalhos do CSS.
+const LADOS: [&str; 4] = ["top", "right", "bottom", "left"];
+
+/// Valores iniciais. Vêm antes do CSS do autor e com especificidade zero, para ele prevalecer.
+const ESTILO_COLAPSO_INICIAL: &str = "<style>\
+    :where(table) { --colapso: 0 }\
+    :where(table, td, th) { --borda-top: 0px; --borda-right: 0px; --borda-bottom: 0px; \
+    --borda-left: 0px }\
+    </style>";
+
+/// Sobreposição das células. `!important` porque margem não se aplica a célula de tabela no CSS,
+/// então nenhuma margem do autor deve valer aqui.
+const ESTILO_COLAPSO: &str = "<style>\
+    :where(table) { --mesa-top: var(--borda-top); --mesa-right: var(--borda-right); \
+    --mesa-bottom: var(--borda-bottom); --mesa-left: var(--borda-left) }\
+    :where(td, th) { \
+    margin-top: calc(var(--colapso, 0) * -1 * var(--borda-top)) !important; \
+    margin-left: calc(var(--colapso, 0) * -1 * var(--borda-left)) !important }\
+    :where(table > thead > tr:first-child > *, table > tbody:first-of-type > tr:first-child > *) { \
+    margin-top: calc(var(--colapso, 0) * -1 * min(var(--borda-top), var(--mesa-top))) !important }\
+    :where(table > thead ~ tbody > tr > *) { \
+    margin-top: calc(var(--colapso, 0) * -1 * var(--borda-top)) !important }\
+    :where(table > thead + tbody > tr:first-child > *) { margin-top: 0 !important }\
+    :where(table > thead > tr > *) { \
+    --descida: min(1px, var(--borda-top), var(--borda-bottom)); \
+    transform: translateY(calc(var(--colapso, 0) * var(--descida))) }\
+    :where(table > thead > tr:first-child > *) { \
+    margin-top: calc(var(--colapso, 0) * -1 * (var(--descida) + \
+    min(var(--borda-top), var(--mesa-top)))) !important }\
+    :where(table > * > tr > :first-child) { \
+    margin-left: calc(var(--colapso, 0) * -1 * min(var(--borda-left), var(--mesa-left))) !important }\
+    :where(table > * > tr > :last-child) { \
+    margin-right: calc(var(--colapso, 0) * -1 * min(var(--borda-right), var(--mesa-right))) \
+    !important }\
+    :where(table > :last-child > tr:last-child > *) { \
+    margin-bottom: calc(var(--colapso, 0) * -1 * min(var(--borda-bottom), var(--mesa-bottom))) \
+    !important }\
+    </style>";
+
+/// Simula `border-collapse: collapse`, que o fulgur ignora, sobrepondo as bordas vizinhas.
+///
+/// Cada célula recua, por margem negativa, a largura da própria borda superior e esquerda. Assim a
+/// linha comum fica com a largura da borda mais grossa. A cor, em caso de conflito, é a da célula
+/// de baixo ou da direita, sem a precedência completa da especificação.
+///
+/// Entre `<thead>` e corpo a margem não serve: ao paginar, o fulgur empurra o corpo para baixo da
+/// caixa do cabeçalho. Ali o cabeçalho é que desce, por `transform`, no máximo 1px, porque o fundo
+/// das células do corpo é pintado por cima e apagaria uma linha mais grossa. Grade de borda maior
+/// que 1px sai, só nessa linha, mais grossa que o devido.
+///
+/// Continua com linha dupla a borda cuja largura não está escrita: `border-style` sem largura, ou
+/// largura vinda de `var()`.
+fn aplicar_border_collapse(html: &str) -> String {
+    let minusculo = html.to_ascii_lowercase();
+    let mut insercoes = Vec::new();
+    let mut tem_colapso = false;
+
+    for (inicio, fim) in trechos_css(&minusculo) {
+        let css = &minusculo[..fim];
+        let mut variavel = |fim_do_valor: usize, nome: &str, valor: &str, importante: &str| {
+            insercoes.push((fim_do_valor, format!("; --{nome}: {valor}{importante}")));
+        };
+
+        for (valor, depois) in declaracoes(css, inicio, "border-collapse") {
+            let (valor, importante) = separar_important(&css[valor..depois]);
+            let colapsa = valor == "collapse";
+            tem_colapso |= colapsa;
+            let numero = if colapsa { "1" } else { "0" };
+            variavel(depois, "colapso", numero, importante);
+        }
+
+        for (valor, depois) in declaracoes(css, inicio, "border") {
+            let (valor, importante) = separar_important(&css[valor..depois]);
+            let largura = largura_do_atalho(valor);
+            for lado in LADOS {
+                variavel(depois, &format!("borda-{lado}"), &largura, importante);
+            }
+        }
+        for lado in LADOS {
+            for (valor, depois) in declaracoes(css, inicio, &format!("border-{lado}")) {
+                let (valor, importante) = separar_important(&css[valor..depois]);
+                let largura = largura_do_atalho(valor);
+                variavel(depois, &format!("borda-{lado}"), &largura, importante);
+            }
+            for (valor, depois) in declaracoes(css, inicio, &format!("border-{lado}-width")) {
+                let (valor, importante) = separar_important(&css[valor..depois]);
+                let largura = largura_em_px(valor).unwrap_or_else(|| "0px".to_owned());
+                variavel(depois, &format!("borda-{lado}"), &largura, importante);
+            }
+            for (valor, depois) in declaracoes(css, inicio, &format!("border-{lado}-style")) {
+                let (valor, importante) = separar_important(&css[valor..depois]);
+                if sem_borda(valor) {
+                    variavel(depois, &format!("borda-{lado}"), "0px", importante);
+                }
+            }
+        }
+        for (valor, depois) in declaracoes(css, inicio, "border-width") {
+            let (valor, importante) = separar_important(&css[valor..depois]);
+            for (lado, valor) in LADOS.iter().zip(quatro_lados(valor)) {
+                let largura = largura_em_px(valor).unwrap_or_else(|| "0px".to_owned());
+                variavel(depois, &format!("borda-{lado}"), &largura, importante);
+            }
+        }
+        for (valor, depois) in declaracoes(css, inicio, "border-style") {
+            let (valor, importante) = separar_important(&css[valor..depois]);
+            for (lado, valor) in LADOS.iter().zip(quatro_lados(valor)) {
+                if sem_borda(valor) {
+                    variavel(depois, &format!("borda-{lado}"), "0px", importante);
+                }
+            }
+        }
+    }
+    if !tem_colapso {
+        return html.to_owned();
+    }
+
+    let fim_do_head = minusculo.find("</head").unwrap_or(html.len());
+    let primeiro_style = proximo_style(&minusculo, 0)
+        .and_then(|(inicio, _)| minusculo[..inicio].rfind("<style"))
+        .unwrap_or(fim_do_head)
+        .min(fim_do_head);
+    insercoes.push((primeiro_style, ESTILO_COLAPSO_INICIAL.to_owned()));
+    insercoes.push((fim_do_head, ESTILO_COLAPSO.to_owned()));
+    inserir(html, insercoes)
+}
+
+/// Separa o valor do `!important`, devolvido já com o espaço para ser reaproveitado.
+fn separar_important(valor: &str) -> (&str, &'static str) {
+    match valor.trim().split_once('!') {
+        Some((valor, _)) => (valor.trim(), " !important"),
+        None => (valor.trim(), ""),
+    }
+}
+
+fn sem_borda(estilo: &str) -> bool {
+    matches!(estilo, "none" | "hidden")
+}
+
+/// Largura em `border: 1px solid red` e semelhantes.
+fn largura_do_atalho(valor: &str) -> String {
+    let partes = partes_do_valor(valor);
+    let visivel = partes.iter().any(|p| {
+        matches!(
+            *p,
+            "solid" | "dashed" | "dotted" | "double" | "groove" | "ridge" | "inset" | "outset"
+        )
+    });
+    if !visivel {
+        return "0px".to_owned();
+    }
+    let largura = partes.iter().find_map(|p| largura_em_px(p));
+    // Com `var()` a largura pode estar na variável, então não dá para supor o padrão `medium`.
+    largura.unwrap_or_else(|| if valor.contains("var(") { "0px" } else { "3px" }.to_owned())
+}
+
+/// Largura como o motor a calcula: px inteiro para baixo, no mínimo 1 se não for zero.
+fn largura_em_px(valor: &str) -> Option<String> {
+    match valor {
+        "thin" => return Some("1px".to_owned()),
+        "medium" => return Some("3px".to_owned()),
+        "thick" => return Some("5px".to_owned()),
+        _ => {}
+    }
+    let numero = valor
+        .find(|c: char| !c.is_ascii_digit() && c != '.')
+        .map_or(valor, |i| &valor[..i]);
+    if numero.parse::<f32>().ok()? == 0.0 {
+        return Some("0px".to_owned());
+    }
+    Some(format!("max(1px, round(down, {valor}, 1px))"))
+}
+
+/// Expande um atalho de 1 a 4 valores para cima, direita, baixo e esquerda.
+fn quatro_lados(valor: &str) -> [&str; 4] {
+    match partes_do_valor(valor)[..] {
+        [a] => [a; 4],
+        [a, b] => [a, b, a, b],
+        [a, b, c] => [a, b, c, b],
+        [a, b, c, d] => [a, b, c, d],
+        _ => [""; 4],
+    }
+}
+
+/// Divide o valor nos espaços que estão fora de parênteses.
+fn partes_do_valor(valor: &str) -> Vec<&str> {
+    let mut nivel = 0usize;
+    valor
+        .split(|c: char| {
+            match c {
+                '(' => nivel += 1,
+                ')' => nivel = nivel.saturating_sub(1),
+                _ => {}
+            }
+            nivel == 0 && c.is_ascii_whitespace()
+        })
+        .filter(|p| !p.is_empty())
+        .collect()
+}
+
 /// Intervalos de CSS do documento: conteúdo de cada `<style>` e de cada atributo `style`.
 fn trechos_css(html: &str) -> Vec<(usize, usize)> {
     let mut trechos = Vec::new();
@@ -381,6 +581,56 @@ mod tests {
                  color:red'>style=\"text-indent: 9em\"</p>"
             )
         );
+    }
+
+    #[test]
+    fn border_collapse_vira_variaveis_em_style_e_atributo() {
+        assert_eq!(
+            aplicar_border_collapse(
+                "<head><STYLE>table{Border-Collapse: collapse !important}\
+                 .é{border-width:0 thin}</STYLE></head><td style='border-left: 2PT solid'>border: 1px"
+            ),
+            format!(
+                "<head>{ESTILO_COLAPSO_INICIAL}<STYLE>\
+                 table{{Border-Collapse: collapse !important; --colapso: 1 !important}}\
+                 .é{{border-width:0 thin; --borda-top: 0px; --borda-right: 1px; \
+                 --borda-bottom: 0px; --borda-left: 1px}}</STYLE>{ESTILO_COLAPSO}</head>\
+                 <td style='border-left: 2PT solid; \
+                 --borda-left: max(1px, round(down, 2pt, 1px))'>border: 1px"
+            )
+        );
+    }
+
+    #[test]
+    fn largura_da_borda_no_atalho() {
+        for (valor, largura) in [
+            ("1px solid rgb(1, 2, 3)", "max(1px, round(down, 1px, 1px))"),
+            ("solid .5pt red", "max(1px, round(down, .5pt, 1px))"),
+            ("solid", "3px"),
+            ("thick double", "5px"),
+            ("1px solid var(--cor)", "max(1px, round(down, 1px, 1px))"),
+            ("var(--largura) solid", "0px"),
+            ("1px none", "0px"),
+            ("1px", "0px"),
+            ("0 solid", "0px"),
+            ("none", "0px"),
+            ("", "0px"),
+        ] {
+            assert_eq!(largura_do_atalho(valor), largura, "{valor}");
+        }
+    }
+
+    #[test]
+    fn mantem_html_sem_border_collapse_ou_malformado() {
+        for html in [
+            "",
+            "<p>border-collapse: collapse</p>",
+            "<style>td{border:1px solid}</style>",
+            "<style>table{border-collapse:separate}</style>",
+            "<style>table{border-collapse: collapse",
+        ] {
+            assert_eq!(aplicar_border_collapse(html), html);
+        }
     }
 
     #[test]
