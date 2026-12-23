@@ -20,8 +20,8 @@ pub use template::{Erro, Motivo, preencher};
 ///
 /// Defeitos do fulgur 0.45 a contornar no CSS do template:
 /// - `border-collapse` desenha as linhas internas com o dobro da largura.
-/// - `<thead>` repetido na página seguinte sai sem a borda superior; `exemplos/nave/estilo.css`
-///   mostra como repô-la com um gradiente.
+/// - `<thead>` e `<tfoot>` repetidos em várias páginas só têm a borda superior na primeira e a
+///   inferior na última; `exemplos/nave/estilo.css` mostra como repor a superior com um gradiente.
 /// - Fundo de `<tr>` cobre a célula com `rowspan` vinda de linha anterior; ponha o fundo nas
 ///   células, não na linha.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
