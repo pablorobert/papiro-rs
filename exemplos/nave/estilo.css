@@ -16,4 +16,6 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 thead { display: table-header-group; }
 tr { page-break-inside: avoid; }
 th, td { border: 1px solid #1d2733; padding: 8px; font-size: 10pt; text-align: left; }
-th { background: #d6e6f0; }
+/* O fulgur 0.45 não desenha a borda superior do cabeçalho repetido na página seguinte. O gradiente
+   faz as vezes dela; na primeira página fica quase todo sob a borda de verdade. */
+th { background: #d6e6f0 linear-gradient(#1d2733, #1d2733) top / 100% 1px no-repeat border-box; }

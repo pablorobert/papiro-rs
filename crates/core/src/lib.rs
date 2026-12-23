@@ -2,109 +2,110 @@
 //!
 //! [`preencher`] produz o HTML e [`gerar_pdf`] o converte.
 
-mod ajustes;
 mod template;
 
 use std::path::Path;
 
-use fulgur::{Engine, asset::AssetBundle};
+use fulgur::{Backend, Engine, EngineExt};
 
 pub use template::{Erro, Motivo, preencher};
 
-const IMAGENS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
-
 /// Converte HTML em PDF.
 ///
-/// CSS externo e imagens vêm só de `pasta_base`. Imagens precisam estar direto nela, não em
-/// subpastas, e são referenciadas pelo nome do arquivo.
+/// CSS externo e imagens são lidos de `pasta_base` e suas subpastas; nada fora dela é lido, nem
+/// da rede.
 ///
-/// Limites do fulgur 0.45: SVG em `<img>` é ignorado; embutir o `<svg>` no HTML. `text-indent`,
-/// `border-collapse` e o alinhamento padrão de cabeçalho e rodapé não funcionam em CSS externo com
-/// `media` ou `@import`, nem em CSS de subpasta com `url()`.
+/// Um elemento `position: running()` herda o alinhamento de onde está no documento, não o da caixa
+/// de margem: para centralizar o cabeçalho, declare `text-align: center` nele.
+///
+/// Defeitos do fulgur 0.45 a contornar no CSS do template:
+/// - `border-collapse` desenha as linhas internas com o dobro da largura.
+/// - `<thead>` repetido na página seguinte sai sem a borda superior; `exemplos/nave/estilo.css`
+///   mostra como repô-la com um gradiente.
+/// - Fundo de `<tr>` cobre a célula com `rowspan` vinda de linha anterior; ponha o fundo nas
+///   células, não na linha.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
-    let html = ajustes::aplicar(html, pasta_base);
     Engine::builder()
         .base_path(pasta_base)
-        .assets(imagens(pasta_base)?)
         .build()
-        .render(&html)
+        .render_html_with(Backend::Raikiri, html)
 }
 
-/// O fulgur não busca `<img src>` no disco: cada imagem precisa ser registrada antes.
-fn imagens(pasta: &Path) -> fulgur::Result<AssetBundle> {
-    let mut assets = AssetBundle::new();
-    for entrada in std::fs::read_dir(pasta)? {
-        let caminho = entrada?.path();
-        let eh_imagem = caminho
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| IMAGENS.iter().any(|i| e.eq_ignore_ascii_case(i)));
-        if let (true, Some(nome)) = (eh_imagem, caminho.file_name().and_then(|n| n.to_str())) {
-            assets.add_image_file(nome, &caminho)?;
-        }
-    }
-    Ok(assets)
-}
-
+/// Fixam o que o motor Blitz errava, para uma atualização do fulgur não trazer de volta.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn pdf(css: &str, corpo: &str) -> Vec<u8> {
+        let html = format!("<html><head><style>{css}</style></head><body>{corpo}</body></html>");
+        gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
+    }
+
     /// Sem `element()` que o use, um elemento `running()` não aparece em lugar nenhum.
     #[test]
     fn running_em_style_nao_sai_no_corpo() {
-        let pdf = |css: &str| {
-            let html = format!(
-                "<html><head><style>.topo {{ {css} }}</style></head>\
-                 <body><div class=\"topo\">Topo</div><p>Corpo</p></body></html>"
-            );
-            gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
-        };
-        let escondido = pdf("display: none");
+        let corpo = "<div class=\"topo\">Topo</div><p>Corpo</p>";
+        let escondido = pdf(".topo { display: none }", corpo);
 
-        assert_eq!(pdf("position: running(topo)"), escondido);
-        assert_ne!(pdf("color: black"), escondido);
+        assert_eq!(pdf(".topo { position: running(topo) }", corpo), escondido);
+        assert_ne!(pdf("", corpo), escondido);
     }
 
     #[test]
-    fn border_collapse_sobrepoe_bordas_so_na_tabela_que_pede() {
-        let pdf = |css: &str| {
-            let html = format!(
-                "<html><head><style>* {{ margin: 0 }} td {{ border: 0.5pt solid black }} {css}\
-                 </style></head><body><table class=\"a\"><tr><td>a</td><td>b</td></tr>\
-                 <tr><td>c</td><td>d</td></tr></table></body></html>"
-            );
-            gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
-        };
-        let separada = pdf("");
-
-        assert_ne!(pdf("table { border-collapse: collapse }"), separada);
-        assert_eq!(pdf(".outra { border-collapse: collapse }"), separada);
-        assert_eq!(
-            pdf("table { border-collapse: collapse } .a { border-collapse: separate }"),
-            separada
+    fn css_de_tabela_e_recuo_tem_efeito() {
+        let tabela = "<table><tr><td>a</td><td>b</td></tr></table>";
+        let borda = "td { border: 1px solid black }";
+        assert_ne!(
+            pdf(
+                &format!("{borda} table {{ border-collapse: collapse }}"),
+                tabela
+            ),
+            pdf(borda, tabela)
+        );
+        assert_ne!(
+            pdf(
+                "table { border-collapse: collapse } tr { border: 1px solid red }",
+                tabela
+            ),
+            pdf("table { border-collapse: collapse }", tabela)
+        );
+        assert_ne!(
+            pdf(
+                "",
+                "<table><tr><td rowspan=\"2\">a</td><td>b</td></tr><tr><td>c</td></tr></table>"
+            ),
+            pdf(
+                "",
+                "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>"
+            )
+        );
+        assert_ne!(
+            pdf("p { text-indent: 3em }", "<p>Dragão</p>"),
+            pdf("", "<p>Dragão</p>")
         );
     }
 
     #[test]
-    fn text_indent_recua_sem_estragar_before_nem_flex() {
-        let pdf = |css: &str, corpo: &str| {
+    fn nao_le_css_fora_da_pasta_base() {
+        let raiz = std::env::temp_dir().join(format!("rustpdf-{}", std::process::id()));
+        let base = raiz.join("base");
+        std::fs::create_dir_all(&base).unwrap();
+        std::fs::write(raiz.join("fora.css"), "p { color: red }").unwrap();
+        std::fs::write(base.join("dentro.css"), "p { color: red }").unwrap();
+        let com_css = |href: &str| {
             let html = format!(
-                "<html><head><style>{css} .s::before {{ content: \"§ \" }} \
-                 .f {{ display: flex; justify-content: space-between }}</style></head>\
-                 <body>{corpo}</body></html>"
+                "<html><head><link rel=\"stylesheet\" href=\"{href}\"></head>\
+                 <body><p>Dragão</p></body></html>"
             );
-            gerar_pdf(&html, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
+            gerar_pdf(&html, &base).unwrap()
         };
-        let recuo = "body { text-indent: 3em }";
 
-        let paragrafo = "<div><p>Dragão</p></div>";
-        assert_ne!(pdf(recuo, paragrafo), pdf("", paragrafo));
-        for intacto in [
-            "<p class=\"s\">Dragão</p>",
-            "<div class=\"f\"><span>a</span><span>b</span></div>",
-        ] {
-            assert_eq!(pdf(recuo, intacto), pdf("", intacto), "{intacto}");
-        }
+        let sem_efeito = com_css("inexistente.css");
+        let dentro = com_css("dentro.css");
+        let fora = com_css("../fora.css");
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        assert_ne!(dentro, sem_efeito);
+        assert_eq!(fora, sem_efeito);
     }
 }

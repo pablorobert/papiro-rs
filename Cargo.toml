@@ -9,5 +9,6 @@ publish = false
 
 [workspace.dependencies]
 rustpdf-core = { path = "crates/core" }
-fulgur = "0.45.0"
+# Versão exata: o motor Raikiri é experimental e muda a cada release.
+fulgur = { version = "=0.45.0", features = ["raikiri"] }
 serde_json = "1"
