@@ -2,6 +2,7 @@
 //!
 //! [`preencher`] produz o HTML e [`gerar_pdf`] o converte.
 
+mod fontes;
 mod template;
 
 use std::path::Path;
@@ -15,18 +16,21 @@ pub use template::{Erro, Motivo, preencher};
 /// CSS externo e imagens são lidos de `pasta_base` e suas subpastas; nada fora dela é lido, nem
 /// da rede.
 ///
+/// As fontes do sistema não são usadas, para o PDF sair igual em qualquer máquina. Liberation Sans e
+/// Serif vêm embutidas: `Arial` e `Helvetica` usam a primeira; `Times New Roman`, `Times` e
+/// `Georgia`, a segunda. Outra família precisa de `@font-face` com arquivo na `pasta_base`; sem
+/// isso, sai em Liberation Sans. O mesmo vale para `serif` sozinho, pois o fulgur não deixa escolher
+/// a fonte de cada família genérica: escreva `"Times New Roman", serif`.
+///
 /// Um elemento `position: running()` herda o alinhamento de onde está no documento, não o da caixa
 /// de margem: para centralizar o cabeçalho, declare `text-align: center` nele.
 ///
-/// Defeitos do fulgur 0.45 a contornar no CSS do template:
-/// - `border-collapse` desenha as linhas internas com o dobro da largura.
-/// - `<thead>` e `<tfoot>` repetidos em várias páginas só têm a borda superior na primeira e a
-///   inferior na última; `exemplos/nave/estilo.css` mostra como repor a superior com um gradiente.
-/// - Fundo de `<tr>` cobre a célula com `rowspan` vinda de linha anterior; ponha o fundo nas
-///   células, não na linha.
+/// O README lista os defeitos do fulgur e como contorná-los no CSS do template.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> fulgur::Result<Vec<u8>> {
     Engine::builder()
         .base_path(pasta_base)
+        .assets(fontes::embutidas())
+        .system_fonts(false)
         .build()
         .render_html_with(Backend::Raikiri, html)
 }
