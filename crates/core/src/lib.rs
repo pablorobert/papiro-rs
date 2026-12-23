@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn nao_le_css_fora_da_pasta_base() {
-        let raiz = std::env::temp_dir().join(format!("rustpdf-{}", std::process::id()));
+        let raiz = std::env::temp_dir().join(format!("papiro-{}", std::process::id()));
         let base = raiz.join("base");
         std::fs::create_dir_all(&base).unwrap();
         std::fs::write(raiz.join("fora.css"), "p { color: red }").unwrap();

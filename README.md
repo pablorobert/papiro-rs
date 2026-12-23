@@ -1,4 +1,4 @@
-# rustpdf
+# papiro
 
 Gera PDF a partir de um template HTML/CSS com `${placeholders}` e um JSON com os dados. Não usa
 navegador nem Java: o motor é o [fulgur](https://github.com/fulgur-rs/fulgur), em Rust.
@@ -11,7 +11,7 @@ Pela linha de comando:
 
 ```sh
 cargo build --release
-target/release/rustpdf exemplos/dragao/template.html exemplos/dragao/dados.json dragao.pdf
+target/release/papiro exemplos/dragao/template.html exemplos/dragao/dados.json dragao.pdf
 ```
 
 Se a saída terminar em `.html`, grava o template preenchido sem passar pelo motor, o que ajuda a
@@ -20,8 +20,8 @@ depurar.
 Como biblioteca (`crates/core`):
 
 ```rust
-let html = rustpdf_core::preencher(&template, &dados)?;
-let pdf = rustpdf_core::gerar_pdf(&html, Path::new("pasta/do/template"))?;
+let html = papiro_core::preencher(&template, &dados)?;
+let pdf = papiro_core::gerar_pdf(&html, Path::new("pasta/do/template"))?;
 ```
 
 ## Template
@@ -92,7 +92,7 @@ Valem para a versão 0.45.0 com o motor Raikiri, que é experimental. A versão 
 - Imagem que não é encontrada deixa um espaço em branco, sem erro.
 - O texto copiado ou extraído do PDF pode sair fora de ordem: uma caixa `inline-block` vem antes da
   linha que a precede. O visual não é afetado.
-- Não encontramos opção para gerar PDF/A, só PDF/UA, que o rustpdf ainda não expõe.
+- Não encontramos opção para gerar PDF/A, só PDF/UA, que o papiro ainda não expõe.
 - Sem CSS que diga o contrário, a página tem margem de 2 cm e a letra é sem serifa. O openhtmltopdf e
   o Flying Saucer usam 0,5 polegada e Times. Para um template vindo deles sair parecido:
 

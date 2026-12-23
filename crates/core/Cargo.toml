@@ -1,5 +1,5 @@
 [package]
-name = "rustpdf-core"
+name = "papiro-core"
 version.workspace = true
 edition.workspace = true
 # A OFL é das fontes embutidas em `fontes/`.

@@ -1,14 +1,10 @@
 [package]
-name = "rustpdf-cli"
+name = "papiro"
 version.workspace = true
 edition.workspace = true
 license = "MIT"
 publish.workspace = true
 
-[[bin]]
-name = "rustpdf"
-path = "src/main.rs"
-
 [dependencies]
-rustpdf-core.workspace = true
+papiro-core.workspace = true
 serde_json.workspace = true

@@ -1865,6 +1865,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "papiro"
+version = "0.1.0"
+dependencies = [
+ "papiro-core",
+ "serde_json",
+]
+
+[[package]]
+name = "papiro-core"
+version = "0.1.0"
+dependencies = [
+ "fulgur",
+ "serde_json",
+]
+
+[[package]]
 name = "parking_lot"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2520,22 +2536,6 @@ dependencies = [
  "libc",
  "linux-raw-sys",
  "windows-sys",
-]
-
-[[package]]
-name = "rustpdf-cli"
-version = "0.1.0"
-dependencies = [
- "rustpdf-core",
- "serde_json",
-]
-
-[[package]]
-name = "rustpdf-core"
-version = "0.1.0"
-dependencies = [
- "fulgur",
- "serde_json",
 ]
 
 [[package]]
