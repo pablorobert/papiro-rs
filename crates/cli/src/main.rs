@@ -18,7 +18,7 @@ struct Args {
     /// JSON com os dados; "-" lê da entrada padrão
     dados: PathBuf,
 
-    /// Arquivo de saída; sem ele, grava na saída padrão
+    /// Arquivo de saída; sem ele, output.pdf no terminal ou a saída padrão se redirecionada
     #[arg(short, long, value_name = "ARQUIVO")]
     output: Option<PathBuf>,
 
@@ -38,10 +38,6 @@ fn main() -> ExitCode {
 }
 
 fn executar(args: &Args) -> Result<(), Box<dyn Error>> {
-    if args.output.is_none() && !args.html && io::stdout().is_terminal() {
-        return Err("o PDF não pode ir para o terminal; use -o <ARQUIVO> ou redirecione".into());
-    }
-
     let template = args.template.display();
     let fonte = ler(&args.template)?;
     let json = ler_dados(&args.dados)?;
@@ -54,8 +50,13 @@ fn executar(args: &Args) -> Result<(), Box<dyn Error>> {
         papiro_core::gerar_pdf(&html, caminho.parent().unwrap_or(Path::new(".")))?
     };
 
-    match &args.output {
-        Some(saida) => fs::write(saida, bytes).map_err(|e| format!("{}: {e}", saida.display()))?,
+    match destino(args, io::stdout().is_terminal()) {
+        Some(saida) => {
+            fs::write(saida, bytes).map_err(|e| format!("{}: {e}", saida.display()))?;
+            if args.output.is_none() {
+                eprintln!("gravado em {}", saida.display());
+            }
+        }
         None => {
             let mut saida = io::stdout().lock();
             saida.write_all(&bytes)?;
@@ -63,6 +64,15 @@ fn executar(args: &Args) -> Result<(), Box<dyn Error>> {
         }
     }
     Ok(())
+}
+
+/// Arquivo de saída, ou `None` para a saída padrão. O PDF é binário e não vai para o terminal.
+fn destino(args: &Args, terminal: bool) -> Option<&Path> {
+    match &args.output {
+        Some(arquivo) => Some(arquivo),
+        None if terminal && !args.html => Some(Path::new("output.pdf")),
+        None => None,
+    }
 }
 
 fn ler_dados(caminho: &Path) -> Result<serde_json::Value, String> {
@@ -80,4 +90,22 @@ fn ler_dados(caminho: &Path) -> Result<serde_json::Value, String> {
 
 fn ler(caminho: &Path) -> Result<String, String> {
     fs::read_to_string(caminho).map_err(|e| format!("{}: {e}", caminho.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn so_o_pdf_no_terminal_usa_o_arquivo_padrao() {
+        let destino = |extras: &[&str], terminal| {
+            let args = ["papiro", "t.html", "d.json"].iter().chain(extras);
+            destino(&Args::parse_from(args), terminal).map(Path::to_path_buf)
+        };
+
+        assert_eq!(destino(&[], true), Some("output.pdf".into()));
+        assert_eq!(destino(&[], false), None);
+        assert_eq!(destino(&["--html"], true), None);
+        assert_eq!(destino(&["-o", "x.pdf"], true), Some("x.pdf".into()));
+    }
 }
