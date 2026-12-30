@@ -70,7 +70,8 @@ fn erro_motor(e: impl Into<fulgur::Error>) -> ErroPdf {
 /// Um elemento `position: running()` herda o alinhamento de onde está no documento, não o da caixa
 /// de margem: para centralizar o cabeçalho, declare `text-align: center` nele.
 ///
-/// O README lista os defeitos do fulgur e como contorná-los no CSS do template.
+/// Os defeitos conhecidos do motor, e como contorná-los no CSS do template, estão em
+/// [LIMITACOES.md](https://github.com/pablorobert/papiro-rs/blob/main/LIMITACOES.md).
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> Result<Vec<u8>, ErroPdf> {
     imagens::conferir(html, pasta_base)?;
     Engine::builder()

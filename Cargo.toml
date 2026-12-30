@@ -11,7 +11,8 @@ keywords = ["pdf", "html", "css", "template", "json"]
 
 [workspace.dependencies]
 papiro-core = { version = "0.2.0", path = "crates/core" }
-# Versão exata: o motor Raikiri é experimental e muda a cada release.
+# Versão exata: o motor Raikiri é experimental e muda a cada release. Ao atualizar, gerar os exemplos
+# de novo e revisar o LIMITACOES.md.
 fulgur = { version = "=0.46.0", features = ["raikiri"] }
 # As mesmas versões que o fulgur usa; atualizar junto com ele.
 raikiri-html = "=0.0.23"
