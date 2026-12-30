@@ -2,9 +2,13 @@
 name = "papiro-core"
 version.workspace = true
 edition.workspace = true
+description = "Gera PDF a partir de template HTML/CSS com ${placeholders} e dados JSON, sem navegador"
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["template-engine"]
 # A OFL é das fontes embutidas em `fontes/`.
 license = "MIT AND OFL-1.1"
-publish.workspace = true
 
 [dependencies]
 fulgur.workspace = true

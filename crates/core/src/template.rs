@@ -10,6 +10,7 @@ pub struct Erro {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Motivo {
     CampoAusente(String),
     /// O campo é lista ou objeto, que não têm representação em texto.

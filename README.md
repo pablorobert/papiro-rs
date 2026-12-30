@@ -3,25 +3,29 @@
 Gera PDF a partir de um template HTML/CSS com `${placeholders}` e um JSON com os dados. Não usa
 navegador nem Java: o motor é o [fulgur](https://github.com/fulgur-rs/fulgur), em Rust.
 
-Projeto em desenvolvimento, ainda não publicado no crates.io.
+Projeto em desenvolvimento: a API ainda pode mudar entre versões `0.x`.
 
 ## Uso
 
 Pela linha de comando:
 
 ```sh
-cargo install --path crates/cli
-papiro exemplos/dragao/template.html exemplos/dragao/dados.json -o dragao.pdf
+cargo install papiro
+papiro template.html dados.json -o saida.pdf
 ```
+
+Há templates prontos para testar em
+[`exemplos`](https://github.com/pablorobert/papiro-rs/tree/main/exemplos).
 
 - Sem `-o`, o PDF é gravado em `output.pdf`; com `>` ou `|`, vai para a saída padrão.
 - Com `-` no lugar do JSON, os dados vêm da entrada padrão e não precisam ser gravados em disco:
   `papiro template.html - < dados.json > saida.pdf`.
 - `--html` grava o template preenchido sem passar pelo motor, o que ajuda a depurar.
 
-Como biblioteca (`crates/core`):
+Como biblioteca, com `cargo add papiro-core serde_json`:
 
 ```rust
+let dados: serde_json::Value = serde_json::from_str(&json)?;
 let html = papiro_core::preencher(&template, &dados)?;
 let pdf = papiro_core::gerar_pdf(&html, Path::new("pasta/do/template"))?;
 ```
@@ -68,15 +72,14 @@ Para usar outra fonte, ponha o arquivo na pasta do template:
 
 ## Limitações do fulgur
 
-Valem para a versão 0.45.0 com o motor Raikiri, que é experimental. A versão está fixada no
+Valem para a versão 0.46.0 com o motor Raikiri, que é experimental. A versão está fixada no
 `Cargo.toml`; ao atualizar, gere os exemplos de novo e revise esta lista.
 
 ### Tabelas
 
 | Problema | O que fazer |
 |---|---|
-| Com `border-collapse: collapse`, as linhas internas saem com o dobro da largura. | Corrigido no fulgur depois da 0.45 ([#1079](https://github.com/fulgur-rs/fulgur/pull/1079)); esperar a próxima versão. |
-| `<thead>` e `<tfoot>` repetidos em várias páginas só têm a borda superior na primeira e a inferior na última ([#1082](https://github.com/fulgur-rs/fulgur/issues/1082)). | Repor a borda superior com um gradiente, como em `exemplos/nave/estilo.css`. |
+| Com `border-collapse: collapse`, a borda superior do `<thead>` repetido no topo da página seguinte sai com metade da largura; se a borda for grossa, o cabeçalho ainda cobre parte da primeira linha. | Usar borda fina: com 1px quase não se nota. |
 | O fundo de um `<tr>` cobre a célula com `rowspan` vinda de linha anterior ([#986](https://github.com/fulgur-rs/fulgur/issues/986)). | Pôr o fundo nas células, não na linha. |
 
 ### Fontes
@@ -108,5 +111,6 @@ Valem para a versão 0.45.0 com o motor Raikiri, que é experimental. A versão 
 
 ## Licenças
 
-O código é [MIT](LICENSE). As fontes Liberation, em `crates/core/fontes`, seguem a
-[SIL Open Font License 1.1](crates/core/fontes/LICENSE).
+O código é [MIT](https://github.com/pablorobert/papiro-rs/blob/main/LICENSE). As fontes Liberation, em
+`crates/core/fontes`, seguem a
+[SIL Open Font License 1.1](https://github.com/pablorobert/papiro-rs/blob/main/crates/core/fontes/LICENSE).

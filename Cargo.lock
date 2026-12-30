@@ -591,7 +591,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -973,9 +973,9 @@ dependencies = [
 
 [[package]]
 name = "fulgur"
-version = "0.45.0"
+version = "0.46.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edcc34acac2fc5ca96746b071490cc990cc823a87dcc7a3f0ff77ad70b74fc96"
+checksum = "e98b84ca9baccaca1ae2de18f0c0bccfe4a6227e686059161085e3b8383bca1a"
 dependencies = [
  "fontique 0.11.1",
  "fulgur-blitz",
@@ -984,9 +984,9 @@ dependencies = [
 
 [[package]]
 name = "fulgur-blitz"
-version = "0.45.0"
+version = "0.46.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f25143e7d0202c75af38e0103a5306b90195a071aa97fa78d46b0be936c2715"
+checksum = "225857b9f0126511c71ece07ec6b4235f0ea15fb19aebf08c3e2945119c090ab"
 dependencies = [
  "blitz-dom",
  "blitz-html",
@@ -1015,9 +1015,9 @@ dependencies = [
 
 [[package]]
 name = "fulgur-core"
-version = "0.45.0"
+version = "0.46.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d460d6b70815e4cca237a06517c7cb214ba77174924fc1c3ffce5acda504038c"
+checksum = "f3b8fcd509e82e1a0a9f8fe9a919ce6d149b21c2c4f9295decf034c5e85a67e4"
 dependencies = [
  "getrandom",
  "image",
@@ -1032,9 +1032,9 @@ dependencies = [
 
 [[package]]
 name = "fulgur-raikiri"
-version = "0.45.0"
+version = "0.46.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e76b51f0c2e9e8bb669c564f37325f1bdce17d0114ea6f933b60d032552e4c7"
+checksum = "bf5b79db7e29d0ba40baf6a09ab95e6bba5539567a8cad0f5b36e06c3ef5c8a9"
 dependencies = [
  "flpdf",
  "fulgur-core",
@@ -1802,12 +1802,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "memo-map"
-version = "0.3.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5449c8c750f1a07ea702bbd212bd999fceece9b3d1508b17023b3e174583124b"
-
-[[package]]
 name = "mime"
 version = "0.3.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1815,11 +1809,10 @@ checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 
 [[package]]
 name = "minijinja"
-version = "2.24.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86886cf6dbf4e614b19c9a1eec9775f021869d7eadde0fc73921a81b90c9b4c9"
+checksum = "509eeb2603a84eccabb4d75f6ec8ba23b46bbf441aaeb863d6b83a5887fd51e4"
 dependencies = [
- "memo-map",
  "serde",
 ]
 
@@ -1980,7 +1973,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "papiro"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "papiro-core",
@@ -1989,7 +1982,7 @@ dependencies = [
 
 [[package]]
 name = "papiro-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fulgur",
  "raikiri-html",
@@ -2334,13 +2327,14 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "raikiri-dom"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7bfecd4345d819da45d247f594747320f73b5e559a68b301802b2a13a7f49972"
+checksum = "a4237b2570406548ae30ac5ca186ee97e8a3007da686e6af09255785898a549a"
 dependencies = [
  "bitflags 2.13.2",
  "cssparser 0.37.0",
  "icu_properties",
+ "kurbo 0.13.2",
  "raikiri-layout-geometry",
  "raikiri-layout-style",
  "raikiri-style",
@@ -2358,9 +2352,9 @@ dependencies = [
 
 [[package]]
 name = "raikiri-html"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7fd158f88855184c0bd844f159e52b3f3508809991a98e7d425b383cca61be9a"
+checksum = "f3fc2c449046e51267993aac7d62beb39b7ff402930f3e851a27845c845a1ac9"
 dependencies = [
  "cssparser 0.37.0",
  "data-url",
@@ -2382,15 +2376,15 @@ dependencies = [
 
 [[package]]
 name = "raikiri-layout-geometry"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe9aa616c00998280b30f60c5bfbfc4f47deb923f47ad7cfb712ad3e1884d6cf"
+checksum = "b9a418ea27b419384f00f33433c5d53c03a4d857c8245d1c8e59c50043c1ba25"
 
 [[package]]
 name = "raikiri-layout-style"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f1d753f43c66469dfc001f6ed5304b6e1ea32069e67bf8e4a8c3c025123e7bb"
+checksum = "7955296af7e30f5a243a5c34507194384afe3f0f3557f4d0598fec43a8fdff3e"
 dependencies = [
  "raikiri-layout-geometry",
  "raikiri-style",
@@ -2399,9 +2393,9 @@ dependencies = [
 
 [[package]]
 name = "raikiri-net"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f8d752418aa66df95eef510f5f2710dd1f0a070cea238ee9873d69781860a07"
+checksum = "9700b925cd329c43e987e6bdb02db174fb1627026eabac8f8a2a00065d16bbe8"
 dependencies = [
  "bytes",
  "data-url",
@@ -2413,9 +2407,9 @@ dependencies = [
 
 [[package]]
 name = "raikiri-style"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6c6ed3643052e96990ce37aec008bb8a72c721bf56d7476fa7e6b3771ca8465"
+checksum = "b8c5cc5734e58d16f7016b99c9af36d772532e439a6346a5718c32b98bfa0a98"
 dependencies = [
  "cssparser 0.37.0",
  "precomputed-hash",
@@ -2428,9 +2422,9 @@ dependencies = [
 
 [[package]]
 name = "raikiri-svg"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "988b312ac81ea00c06f731496243bb85b6e43de159d2a1a7661e799faaedf4b4"
+checksum = "1e223e413c139cb2b684098777082902bca7007e43db8cfa1c7398d0599117be"
 dependencies = [
  "cssparser 0.37.0",
  "data-url",
@@ -2446,9 +2440,9 @@ dependencies = [
 
 [[package]]
 name = "raikiri-traits"
-version = "0.0.17"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "699e9190eb0e11bce4854235e9807802a2eb6b3cfa3f2e8ada78d9925b2cd202"
+checksum = "b92e1d3bad814b197a61d0e928c3a097095f82ed3668daa3c028ba28e466c0dc"
 dependencies = [
  "bytes",
  "libc",
@@ -2750,9 +2744,9 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -2760,18 +2754,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2820,9 +2814,9 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "shodo"
-version = "0.0.54"
+version = "0.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12a5d65b8a133c8f294e5ce8ddb057966fed4b06fe0592f6e930127c6a141b8c"
+checksum = "306a599a3719b80b566089167a8bf1c940ecf395d9f37c578d37e8c6e725e031"
 dependencies = [
  "foldhash 0.2.0",
  "fontique 0.11.1",
@@ -2833,6 +2827,7 @@ dependencies = [
  "icu_properties",
  "icu_segmenter",
  "peniko",
+ "rustc-hash",
  "skrifa 0.50.0",
  "unicode-bidi",
 ]

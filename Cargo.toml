@@ -3,17 +3,19 @@ resolver = "3"
 members = ["crates/core", "crates/cli"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-publish = false
+repository = "https://github.com/pablorobert/papiro-rs"
+readme = "README.md"
+keywords = ["pdf", "html", "css", "template", "json"]
 
 [workspace.dependencies]
-papiro-core = { path = "crates/core" }
+papiro-core = { version = "0.2.0", path = "crates/core" }
 # Versão exata: o motor Raikiri é experimental e muda a cada release.
-fulgur = { version = "=0.45.0", features = ["raikiri"] }
+fulgur = { version = "=0.46.0", features = ["raikiri"] }
 # As mesmas versões que o fulgur usa; atualizar junto com ele.
-raikiri-html = "=0.0.17"
-raikiri-net = "=0.0.17"
-raikiri-traits = "=0.0.17"
+raikiri-html = "=0.0.23"
+raikiri-net = "=0.0.23"
+raikiri-traits = "=0.0.23"
 url = "2"
 serde_json = "1"

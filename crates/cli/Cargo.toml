@@ -2,8 +2,12 @@
 name = "papiro"
 version.workspace = true
 edition.workspace = true
+description = "Linha de comando que gera PDF a partir de template HTML/CSS e dados JSON, sem navegador"
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["command-line-utilities"]
 license = "MIT"
-publish.workspace = true
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }

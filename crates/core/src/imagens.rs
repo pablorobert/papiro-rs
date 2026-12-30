@@ -24,6 +24,7 @@ pub struct ErroImagem {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MotivoImagem {
     /// `src` ausente ou vazio.
     SemSrc,
@@ -48,9 +49,9 @@ impl std::error::Error for ErroImagem {}
 
 /// Confere todo `<img>` do documento. Imagens de CSS não são conferidas.
 pub(crate) fn conferir(html: &str, pasta_base: &Path) -> Result<(), crate::ErroPdf> {
-    let raiz = pasta_base.canonicalize()?;
+    let raiz = pasta_base.canonicalize().map_err(crate::erro_motor)?;
     let documento = raikiri_html::parse(html.as_bytes(), &ParseOptions::new())
-        .map_err(|e| fulgur::Error::HtmlParse(e.to_string()))?;
+        .map_err(|e| crate::erro_motor(fulgur::Error::HtmlParse(e.to_string())))?;
     let base = url_base(&documento, &raiz);
     let imagens = ImageResolver::new(PastaBase(raiz));
 

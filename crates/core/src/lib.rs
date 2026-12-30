@@ -6,7 +6,7 @@ mod fontes;
 mod imagens;
 mod template;
 
-use std::{fmt, io, path::Path};
+use std::{fmt, path::Path};
 
 use fulgur::{Backend, Engine, EngineExt};
 
@@ -18,8 +18,21 @@ pub use template::{Erro, Motivo, preencher};
 #[non_exhaustive]
 pub enum ErroPdf {
     Imagem(ErroImagem),
-    Motor(fulgur::Error),
+    Motor(ErroMotor),
 }
+
+/// Falha do motor de PDF ou no acesso à pasta base. O tipo do motor fica escondido para que uma
+/// atualização dele não quebre quem usa esta crate.
+#[derive(Debug)]
+pub struct ErroMotor(fulgur::Error);
+
+impl fmt::Display for ErroMotor {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl std::error::Error for ErroMotor {}
 
 impl fmt::Display for ErroPdf {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -38,16 +51,9 @@ impl From<ErroImagem> for ErroPdf {
     }
 }
 
-impl From<fulgur::Error> for ErroPdf {
-    fn from(e: fulgur::Error) -> Self {
-        Self::Motor(e)
-    }
-}
-
-impl From<io::Error> for ErroPdf {
-    fn from(e: io::Error) -> Self {
-        Self::Motor(e.into())
-    }
+/// Função, e não `From`, que faria parte da API pública.
+fn erro_motor(e: impl Into<fulgur::Error>) -> ErroPdf {
+    ErroPdf::Motor(ErroMotor(e.into()))
 }
 
 /// Converte HTML em PDF.
@@ -67,13 +73,13 @@ impl From<io::Error> for ErroPdf {
 /// O README lista os defeitos do fulgur e como contorná-los no CSS do template.
 pub fn gerar_pdf(html: &str, pasta_base: &Path) -> Result<Vec<u8>, ErroPdf> {
     imagens::conferir(html, pasta_base)?;
-    let pdf = Engine::builder()
+    Engine::builder()
         .base_path(pasta_base)
         .assets(fontes::embutidas())
         .system_fonts(false)
         .build()
-        .render_html_with(Backend::Raikiri, html)?;
-    Ok(pdf)
+        .render_html_with(Backend::Raikiri, html)
+        .map_err(erro_motor)
 }
 
 /// Fixam o que o motor Blitz errava, para uma atualização do fulgur não trazer de volta.
